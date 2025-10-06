@@ -79,7 +79,34 @@ fs.readFile(path.join(__dirname, 'teste', 'teste.js'), 'utf-8', (err, data) => {
     console.log(data);
 });
 
-// ===== 5. DELETAR ARQUIVO =====
+// ===== 5. VERIFICAR SE ARQUIVO EXISTE =====
+/**
+ * fs.access() - Verifica se um arquivo ou diretório existe e se temos permissões
+ * Parâmetros:
+ * 1. Caminho do arquivo/diretório
+ * 2. Modo de acesso (opcional) - fs.constants.F_OK para verificar existência
+ * 3. Callback function que recebe (err)
+ * 
+ * NOTA: fs.exists() está DEPRECATED, use fs.access() em seu lugar
+ */
+fs.access(path.join(__dirname, 'teste', 'teste.js'), fs.constants.F_OK, (err) => {
+    if (err) {
+        console.log('❌ Arquivo NÃO existe:', err.message);
+    } else {
+        console.log('✅ Arquivo existe e pode ser acessado');
+    }
+});
+
+// Exemplo alternativo: Verificar permissões específicas
+fs.access(path.join(__dirname, 'teste', 'teste.js'), fs.constants.R_OK | fs.constants.W_OK, (err) => {
+    if (err) {
+        console.log('❌ Arquivo existe mas sem permissões de leitura/escrita');
+    } else {
+        console.log('📝 Arquivo existe com permissões de leitura e escrita');
+    }
+});
+
+// ===== 6. DELETAR ARQUIVO =====
 /**
  * fs.unlink() - Remove/deleta um arquivo
  * Parâmetros:
@@ -94,7 +121,7 @@ fs.unlink(path.join(__dirname, 'teste', 'teste.js'), err => {
     console.log('🗑️ Arquivo apagado com sucesso');
 });
 
-// ===== 6. REMOVER DIRETÓRIO =====
+// ===== 7. REMOVER DIRETÓRIO =====
 /**
  * fs.rmdir() - Remove um diretório VAZIO
  * Parâmetros:
@@ -111,7 +138,7 @@ fs.rmdir(path.join(__dirname, 'teste'), err => {
     console.log('🗂️ Diretório apagado com sucesso');
 });
 
-// ===== 7. RENOMEAR/MOVER ARQUIVO =====
+// ===== 8. RENOMEAR/MOVER ARQUIVO =====
 /**
  * fs.rename() - Renomeia um arquivo ou move para outro local
  * Parâmetros:
@@ -131,7 +158,7 @@ fs.rename(
     }
 );
 
-// ===== 8. LISTAR CONTEÚDO DE DIRETÓRIO =====
+// ===== 9. LISTAR CONTEÚDO DE DIRETÓRIO =====
 /**
  * fs.readdir() - Lista todos os arquivos e pastas dentro de um diretório
  * Parâmetros:

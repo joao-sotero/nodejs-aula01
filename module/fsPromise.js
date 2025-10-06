@@ -25,10 +25,10 @@ async function manipularArquivos() {
     // DEFINIÇÃO DOS CAMINHOS
     const dir = path.join(__dirname, 'teste');      // Diretório a ser criado
     const file = path.join(dir, 'teste.js');        // Arquivo a ser criado
-    
+
     try {
         console.log('========== OPERAÇÕES SEQUENCIAIS COM FS/PROMISES ==========\n');
-        
+
         // ===== 1. CRIAR DIRETÓRIO =====
         /**
          * fs.mkdir() com opção {recursive: true}
@@ -70,46 +70,65 @@ async function manipularArquivos() {
         console.log(conteudo);
         console.log('-------------------\n');
 
-        // ===== 5. LISTAR CONTEÚDO DO DIRETÓRIO =====
+        // ===== 5. VERIFICAR SE ARQUIVO EXISTE =====
+        /**
+         * fs.access() - Verifica se um arquivo existe e as permissões
+         * Com promises, usamos try/catch em vez de callback
+         * 
+         * fs.constants.F_OK - verifica se o arquivo existe
+         * fs.constants.R_OK - verifica permissão de leitura
+         * fs.constants.W_OK - verifica permissão de escrita
+         */
+        console.log('5️⃣ Verificando se arquivo existe...');
+        // Verifica apenas se o arquivo existe
+        await fs.access(file, fs.constants.F_OK);
+        console.log('✅ Arquivo existe e pode ser acessado');
+
+        // Verifica permissões específicas
+        await fs.access(file, fs.constants.R_OK | fs.constants.W_OK);
+        console.log('📝 Arquivo tem permissões de leitura e escrita');
+        console.log('');
+
+        // ===== 6. LISTAR CONTEÚDO DO DIRETÓRIO =====
         /**
          * fs.readdir() - Lista arquivos e pastas no diretório
          * Retorna um array com os nomes dos itens
          */
-        console.log('5️⃣ Listando conteúdo do diretório...');
+        console.log('6️⃣ Listando conteúdo do diretório...');
         const arquivos = await fs.readdir(dir);
         console.log('📁 Arquivos encontrados:', arquivos);
         console.log('');
 
-        // ===== 6. RENOMEAR ARQUIVO =====
+        // ===== 7. RENOMEAR ARQUIVO =====
         /**
          * fs.rename() - Renomeia ou move um arquivo
          * ATENÇÃO: Esta operação deve vir ANTES de deletar o arquivo
          */
-        console.log('6️⃣ Renomeando arquivo...');
+        console.log('7️⃣ Renomeando arquivo...');
         const novoNome = path.join(dir, 'infoAtualizado.txt');
         await fs.rename(file, novoNome);
         console.log('📝 Arquivo renomeado com sucesso\n');
 
-        // ===== 7. DELETAR ARQUIVO =====
+        // ===== 8. DELETAR ARQUIVO =====
         /**
          * fs.unlink() - Remove o arquivo do sistema
          * Usamos 'novoNome' porque o arquivo foi renomeado acima
          */
-        console.log('7️⃣ Deletando arquivo...');
+        console.log('8️⃣ Deletando arquivo...');
         await fs.unlink(novoNome);
         console.log('🗑️ Arquivo deletado com sucesso\n');
 
-        // ===== 8. REMOVER DIRETÓRIO =====
+        // ===== 9. REMOVER DIRETÓRIO =====
         /**
          * fs.rmdir() - Remove o diretório (deve estar vazio)
          * Como deletamos o arquivo acima, o diretório agora está vazio
          */
-        console.log('8️⃣ Removendo diretório...');
+        console.log('9️⃣ Removendo diretório...');
         await fs.rmdir(dir);
         console.log('🗂️ Diretório removido com sucesso\n');
 
         console.log('🎉 TODAS AS OPERAÇÕES COMPLETADAS COM SUCESSO! 🎉');
-        
+
     } catch (err) {
         /**
          * TRATAMENTO DE ERRO CENTRALIZADO
@@ -122,9 +141,58 @@ async function manipularArquivos() {
     }
 }
 
-// EXECUÇÃO DA FUNÇÃO PRINCIPAL
+/**
+ * FUNÇÃO UTILITÁRIA - Verificar se arquivo existe de forma elegante
+ * 
+ * Esta função encapsula a verificação de existência e retorna true/false
+ * em vez de lançar exceção, tornando o código mais limpo.
+ */
+async function arquivoExiste(caminho) {
+    try {
+        await fs.access(caminho, fs.constants.F_OK);
+        return true; // Arquivo existe
+    } catch {
+        return false; // Arquivo não existe
+    }
+}
+
+/**
+ * EXEMPLO DE USO DA FUNÇÃO UTILITÁRIA
+ */
+async function exemploVerificacao() {
+    console.log('\n========== EXEMPLO DE VERIFICAÇÃO DE EXISTÊNCIA ==========');
+
+    const arquivoTeste = path.join(__dirname, 'arquivo-inexistente.txt');
+    const arquivoAtual = __filename; // Este próprio arquivo
+
+    // Testando arquivo que não existe
+    const existe1 = await arquivoExiste(arquivoTeste);
+    console.log(`📁 ${path.basename(arquivoTeste)} existe? ${existe1 ? '✅ Sim' : '❌ Não'}`);
+
+    // Testando arquivo que existe (este próprio arquivo)
+    const existe2 = await arquivoExiste(arquivoAtual);
+    console.log(`📁 ${path.basename(arquivoAtual)} existe? ${existe2 ? '✅ Sim' : '❌ Não'}`);
+
+    // Exemplo prático: só criar arquivo se não existir
+    if (!await arquivoExiste(arquivoTeste)) {
+        console.log('📝 Arquivo não existe, criando...');
+        await fs.writeFile(arquivoTeste, 'Conteúdo do arquivo de teste');
+        console.log('✅ Arquivo criado com sucesso');
+
+        // Limpar: deletar arquivo de teste
+        await fs.unlink(arquivoTeste);
+        console.log('🗑️ Arquivo de teste removido');
+    }
+}
+
+// EXECUÇÃO DAS FUNÇÕES
 console.log('🚀 Iniciando demonstração de fs/promises...\n');
-manipularArquivos();
+manipularArquivos().then(() => {
+    // Após completar as operações principais, executa o exemplo de verificação
+    return exemploVerificacao();
+}).catch((err) => {
+    console.log('❌ Erro geral:', err.message);
+});
 
 /**
  * COMPARAÇÃO: FS CALLBACKS vs FS PROMISES
